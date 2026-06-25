@@ -1,0 +1,41 @@
+services:
+  server_a:
+    build: .
+    container_name: servidor_a
+    command: python server_a.py
+    stdin_open: true
+    tty: true
+    environment:
+      SERVER_PORT: 8000
+      MESSAGE: "SEGURANCA DA INFORMACAO"
+      CAESAR_SHIFT: 3
+      INTERCEPTOR_URL: "http://server_c:8000/intercept"
+    ports:
+      - "8001:8000"
+    depends_on:
+      - server_b
+      - server_c
+
+  server_b:
+    build: .
+    container_name: servidor_b
+    command: python server_b.py
+    tty: true
+    environment:
+      SERVER_PORT: 8000
+      CAESAR_SHIFT: 3
+    ports:
+      - "8002:8000"
+
+  server_c:
+    build: .
+    container_name: servidor_c
+    command: python server_c.py
+    tty: true
+    environment:
+      SERVER_PORT: 8000
+      DESTINATION_URL: "http://server_b:8000/receive"
+      CONFIRM_URL: "http://server_b:8000/confirmar"
+      ATTACK_DELAY_SECONDS: 0.3
+    ports:
+      - "8003:8000"
